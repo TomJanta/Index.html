@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvis</title>
+<style>
+body{background:#000;color:#0cf;font-family:sans-serif;text-align:center;padding-top:30vh}
+#s{font-size:1.4em;margin:20px}
+button{font-size:1.2em;padding:12px 24px;border-radius:30px;border:1px solid #0cf;background:none;color:#0cf}
+</style>
+</head>
+<body>
+<h1>JARVIS</h1>
+<div id="s">Ich höre zu...</div>
+<button onclick="start()">Zuhören</button>
+<script>
+const R = window.SpeechRecognition || window.webkitSpeechRecognition;
+const s = document.getElementById('s');
+function sag(t){ s.textContent = t; const u = new SpeechSynthesisUtterance(t); u.lang='de-DE'; speechSynthesis.speak(u); }
+function start(){
+  const r = new R(); r.lang='de-DE';
+  r.onresult = e => handle(e.results[0][0].transcript);
+  r.onerror = () => sag('Das habe ich nicht verstanden.');
+  r.start(); s.textContent='Ich höre zu...';
+}
+function handle(t){
+  const l = t.toLowerCase();
+  s.textContent = t;
+  if(l.includes('termin')){
+    sag('Ich trage den Termin ein.');
+    location.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent('Jarvis Termin') + '&input=text&text=' + encodeURIComponent(t);
+  } else if(l.includes('google') || l.includes('suche')){
+    const q = l.replace(/suche mir|suche|bei google|google|raus|heraus/g,'').trim();
+    sag('Ich suche nach ' + q);
+    setTimeout(()=>{ location.href='https://www.google.com/search?q=' + encodeURIComponent(q); }, 1200);
+  } else {
+    sag('Das kann ich noch nicht.');
+  }
+}
+window.onload = start;
+</script>
+</body>
+</html>
